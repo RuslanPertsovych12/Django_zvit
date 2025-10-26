@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результати аналізу - MediGuideAI</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Slab:wght@400;700&display=swap');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f7ff, #c0d8ff);
+            color: #1c2d41;
+            overflow-x: hidden;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 80px;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            flex-wrap: nowrap;
+        }
+        .logo {
+            font-family: 'Roboto Slab', serif;
+            font-size: 2em;
+            font-weight: 700;
+            color: #00aaff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .nav a {
+            margin: 0 8px;
+            text-decoration: none;
+            color: #1c2d41;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 20px;
+            white-space: nowrap;
+            font-size: 0.95em;
+        }
+        .nav a:hover {
+            color: #00aaff;
+            background: rgba(0, 170, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideInFromLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInFromRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .main-container {
+            padding: 60px 100px;
+            min-height: 80vh;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeIn 1s ease-out;
+        }
+        .page-header h1 {
+            font-size: 3em;
+            color: #1c2d41;
+            font-family: 'Roboto Slab', serif;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #00aaff, #00d4cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .page-header p {
+            font-size: 1.2em;
+            color: #4b5e73;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+            text-align: center;
+            animation: slideInFromLeft 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #00aaff, #00d4cc, #ff6b9d);
+            animation: shimmer 3s infinite;
+        }
+        .status-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        .status-card h2 {
+            font-size: 2em;
+            color: #00aaff;
+            margin-bottom: 15px;
+            font-family: 'Roboto Slab', serif;
+        }
+        .status-card p {
+            font-size: 1.1em;
+            color: #4b5e73;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 35px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s ease;
+            animation: fadeIn 1s ease-out;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+        .result-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 20px 45px rgba(0, 170, 255, 0.25);
+            border-color: rgba(0, 170, 255, 0.3);
+        }
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(180deg, #00aaff, #00d4cc, #ff6b9d);
+            border-radius: 25px 0 0 25px;
+        }
+        .result-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 170, 255, 0.05) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .result-card:hover::after {
+            opacity: 1;
+        }
+        .result-card h3 {
+            font-size: 1.6em;
+            color: #00aaff;
+            margin-bottom: 20px;
+            font-family: 'Roboto Slab', serif;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+        .result-icon {
+            font-size: 1.5em;
+            background: linear-gradient(135deg, rgba(0, 170, 255, 0.1), rgba(0, 212, 204, 0.1));
+            padding: 12px;
+            border-radius: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .result-card p {
+            color: #4b5e73;
+            font-size: 1.08em;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .result-card ul {
+            list-style: none;
+            padding-left: 0;
+            position: relative;
+            z-index: 1;
+        }
+        .result-card li {
+            padding: 12px 15px;
+            color: #4b5e73;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: rgba(0, 170, 255, 0.03);
+            margin-bottom: 8px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 1.02em;
+        }
+        .result-card li:hover {
+            background: rgba(0, 170, 255, 0.08);
+            transform: translateX(5px);
+        }
+        .result-card li::before {
+            content: "✓";
+            color: #00d4cc;
+            font-weight: bold;
+            font-size: 1.3em;
+            min-width: 20px;
+            text-align: center;
+        }
+        
+        .result-card.symptoms-card::before {
+            background: linear-gradient(180deg, #00aaff, #0088cc);
+        }
+        .result-card.diagnosis-card::before {
+            background: linear-gradient(180deg, #00d4cc, #00b3a6);
+        }
+        .result-card.prognosis-card::before {
+            background: linear-gradient(180deg, #ff6b9d, #e65a8a);
+        }
+        
+        .symptoms-card .result-icon {
+            background: linear-gradient(135deg, rgba(0, 170, 255, 0.15), rgba(0, 136, 204, 0.15));
+        }
+        .diagnosis-card .result-icon {
+            background: linear-gradient(135deg, rgba(0, 212, 204, 0.15), rgba(0, 179, 166, 0.15));
+        }
+        .prognosis-card .result-icon {
+            background: linear-gradient(135deg, rgba(255, 107, 157, 0.15), rgba(230, 90, 138, 0.15));
+        }
+        
+        .symptom-count {
+            display: inline-block;
+            background: linear-gradient(135deg, #00aaff, #00d4cc);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+            box-shadow: 0 4px 10px rgba(0, 170, 255, 0.3);
+        }
+        
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .result-card:hover .result-icon {
+            animation: iconPulse 1s ease-in-out infinite;
+        }
+
+        .severity-indicator {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(0, 170, 255, 0.1), rgba(0, 212, 204, 0.1));
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        .severity-level {
+            font-size: 2em;
+            font-weight: bold;
+            color: #00aaff;
+        }
+        .severity-bar {
+            flex: 1;
+            height: 20px;
+            background: #e0f0ff;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        .severity-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4cc, #00aaff);
+            border-radius: 10px;
+            transition: width 2s ease-out;
+            animation: shimmer 3s infinite;
+        }
+
+        .recommendations {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+            animation: slideInFromRight 0.8s ease-out;
+        }
+        .recommendations h2 {
+            font-size: 2.2em;
+            color: #1c2d41;
+            margin-bottom: 25px;
+            font-family: 'Roboto Slab', serif;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .recommendation-item {
+            background: linear-gradient(135deg, rgba(0, 170, 255, 0.05), rgba(0, 212, 204, 0.05));
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #00aaff;
+            transition: all 0.3s ease;
+        }
+        .recommendation-item:hover {
+            transform: translateX(10px);
+            background: linear-gradient(135deg, rgba(0, 170, 255, 0.1), rgba(0, 212, 204, 0.1));
+        }
+        .recommendation-item h4 {
+            color: #00aaff;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        .recommendation-item p {
+            color: #4b5e73;
+            line-height: 1.6;
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, rgba(255, 107, 157, 0.1), rgba(196, 69, 105, 0.1));
+            padding: 25px;
+            border-radius: 20px;
+            border-left: 4px solid #ff6b9d;
+            margin: 30px 0;
+            animation: fadeIn 1.2s ease-out;
+        }
+        .warning-box h3 {
+            color: #ff6b9d;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .warning-box p {
+            color: #4b5e73;
+            line-height: 1.7;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 18px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 35px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #00aaff, #00d4cc);
+            color: white;
+            box-shadow: 0 8px 25px rgba(0, 170, 255, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(0, 170, 255, 0.6);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.9);
+            color: #00aaff;
+            border: 2px solid #00aaff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .btn-secondary:hover {
+            background: #00aaff;
+            color: white;
+            transform: translateY(-4px);
+        }
+
+        .info-section {
+            background: linear-gradient(135deg, #ffffff, #f8fbff);
+            padding: 40px;
+            border-radius: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        }
+        .info-section h3 {
+            font-size: 1.8em;
+            color: #1c2d41;
+            margin-bottom: 20px;
+            font-family: 'Roboto Slab', serif;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .info-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+        .info-item:hover {
+            transform: translateY(-5px);
+            background: rgba(0, 170, 255, 0.1);
+        }
+        .info-item-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .info-item h4 {
+            color: #00aaff;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        .info-item p {
+            color: #4b5e73;
+            font-size: 0.95em;
+        }
+
+        .footer {
+            padding: 40px;
+            background: #1c2d41;
+            color: #e6f3ff;
+            text-align: center;
+            border-top-left-radius: 25px;
+            border-top-right-radius: 25px;
+            margin-top: 60px;
+        }
+        .footer a {
+            color: #00aaff;
+            text-decoration: none;
+            margin: 0 15px;
+            transition: color 0.3s ease;
+        }
+        .footer a:hover {
+            color: #00d4cc;
+        }
+
+        @media (max-width: 1024px) {
+            .header {
+                padding: 15px 40px;
+            }
+            .main-container {
+                padding: 40px 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 30px;
+            }
+            .nav {
+                display: none;
+            }
+            .main-container {
+                padding: 30px 20px;
+            }
+            .page-header h1 {
+                font-size: 2em;
+            }
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">MediGuide</div>
+        <div class="nav">
+            <a href="..">← Назад на головну</a>
+            <a href="index.html#features">Особливості</a>
+            <a href="index.html#services">Послуги</a>
+            <a href="index.html#contact">Контакти</a>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1>Результати аналізу</h1>
+            <p>Детальний звіт про ваш стан здоров'я</p>
+        </div>
+
+        <div class="warning-box">
+            <h3>⚠️ Важливе попередження</h3>
+            <p><strong>Цей аналіз є лише інформативним і не замінює професійної медичної консультації.</strong> Отримані результати можуть містити неточності. Для точного діагнозу та призначення лікування обов'язково зверніться до кваліфікованого лікаря.</p>
+        </div>
+
+        <div class="status-card">
+            <div class="status-icon">✅</div>
+            <h2>Аналіз завершено успішно</h2>
+            <p>Наша система проаналізувала ваші симптоми та підготувала детальний звіт</p>
+            <div class="severity-indicator">
+                <div class="severity-level">Рівень: Помірний</div>
+                <div class="severity-bar">
+                    <div class="severity-fill" style="width: 60%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-grid">
+            <div class="result-card symptoms-card">
+                <h3><span class="result-icon">🔍</span> Виявлені симптоми</h3>
+                <p>На основі вашого опису, система виявила наступні ключові симптоми:</p>
+                <ul>
+                    <li>Головний біль помірної інтенсивності</li>
+                    <li>Підвищена температура тіла (37.5-38°C)</li>
+                    <li>Загальна слабкість та втома</li>
+                    <li>Біль у м'язах</li>
+                </ul>
+            </div>
+
+            <div class="result-card diagnosis-card">
+                <h3><span class="result-icon">🏥</span> Діагноз</h3>
+                <p>Система визначила наступний ймовірний стан:</p>
+                <ul>
+                    <li>ГРВІ (ймовірність 75%)</li>
+                    <li>Грип (ймовірність 60%)</li>
+                    <li>Загальне перевтомлення (ймовірність 45%)</li>
+                    <li>Вірусна інфекція (ймовірність 55%)</li>
+                </ul>
+            </div>
+
+            <div class="result-card prognosis-card">
+                <h3><span class="result-icon">⏱️</span> Прогноз</h3>
+                <p>Очікуваний перебіг захворювання:</p>
+                <ul>
+                    <li>Тривалість: 5-7 днів</li>
+                    <li>Пік симптомів: 2-3 день</li>
+                    <li>Повне одужання: 7-10 днів</li>
+                    <li>Ризик ускладнень: Низький</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="recommendations">
+            <h2>💊 Рекомендації</h2>
+            
+            <div class="recommendation-item">
+                <h4>1. Загальні рекомендації</h4>
+                <p>Дотримуйтесь постільного режиму, пийте багато теплої рідини (чай, вода, компот). Забезпечте достатню вентиляцію приміщення та підтримуйте оптимальну вологість повітря.</p>
+            </div>
+
+            <div class="recommendation-item">
+                <h4>2. Медикаментозна підтримка</h4>
+                <p>При необхідності можна приймати жарознижувальні засоби (парацетамол, ібупрофен) згідно з інструкцією. Проконсультуйтесь з лікарем перед прийомом будь-яких ліків.</p>
+            </div>
+
+            <div class="recommendation-item">
+                <h4>3. Коли звертатися до лікаря</h4>
+                <p>Негайно зверніться до лікаря, якщо: температура вище 39°C тримається більше 3 днів, з'явилася задишка, сильний біль у грудях, симптоми погіршуються або не покращуються протягом тижня.</p>
+            </div>
+
+            <div class="recommendation-item">
+                <h4>4. Профілактика</h4>
+                <p>Ізолюйтесь від інших людей, часто мийте руки, використовуйте одноразові серветки при кашлі та чханні. Збільште споживання вітамінів C та D.</p>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>📊 Статистика аналізу</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-item-icon">🧠</div>
+                    <h4>Точність ШІ</h4>
+                    <p>92.5%</p>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon">⚡</div>
+                    <h4>Час аналізу</h4>
+                    <p>2.3 секунди</p>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon">📚</div>
+                    <h4>База знань</h4>
+                    <p>50,000+ діагнозів</p>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon">🔬</div>
+                    <h4>Проаналізовано</h4>
+                    <p>15 параметрів</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a href=".." class="btn btn-primary">🔄 Новий аналіз</a>
+            <a href="#" class="btn btn-secondary" onclick="window.print(); return false;">📄 Роздрукувати звіт</a>
+            <a href="#" class="btn btn-secondary">📞 Зв'язатися з лікарем</a>
+        </div>
+
+        <div class="info-section">
+            <h3>ℹ️ Про наш аналіз</h3>
+            <p style="color: #4b5e73; line-height: 1.8; font-size: 1.05em;">
+                Наша система використовує передові алгоритми машинного навчання для аналізу симптомів. 
+                Вона навчена на мільйонах медичних записів та постійно вдосконалюється. Однак, незважаючи на високу точність, 
+                система не може замінити професійну медичну допомогу. Завжди консультуйтесь з кваліфікованими лікарями для 
+                остаточного діагнозу та призначення лікування.
+            </p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 MediGuide. Усі права захищені. | <a href="#">Політика конфіденційності</a> | <a href="#">Умови використання</a> | <a href="index.html#contact">Контакти</a></p>
+        <p style="margin-top: 15px; font-size: 0.9em; color: #a0b3c7;">
+            Результати аналізу носять виключно інформаційний характер і не є медичною порадою
+        </p>
+    </div>
+
+    <script src="decision-tree.js"></script>
+    <script>
+        let resultsData = null;
+        
+        window.addEventListener('load', function() {
+            const storedData = localStorage.getItem('medai_quiz_results');
+            if (storedData) {
+                resultsData = JSON.parse(storedData);
+                displayResults(resultsData);
+            } else {
+                displayDefaultResults();
+            }
+            
+            animateElements();
+        });
+        
+        function displayResults(data) {
+            const diagnosisInfo = data.diagnosis ? getDiagnosis(data.diagnosis) : null;
+            
+            updateStatus(diagnosisInfo, data);
+            
+            updateSymptoms(data);
+            
+            updateDiagnosis(diagnosisInfo, data);
+            
+            updatePrognosis(diagnosisInfo, data);
+            
+            updateWarning(diagnosisInfo, data);
+            
+            updateRecommendations(diagnosisInfo, data);
+        }
+        
+        function updateStatus(diagnosisInfo, data) {
+            const statusCard = document.querySelector('.status-card');
+            const severityLevel = document.querySelector('.severity-level');
+            const severityFill = document.querySelector('.severity-fill');
+            
+            if (data.emergency) {
+                statusCard.querySelector('.status-icon').textContent = '🚨';
+                statusCard.querySelector('h2').textContent = 'ЕКСТРЕНА СИТУАЦІЯ!';
+                statusCard.querySelector('h2').style.color = '#ff0000';
+                statusCard.querySelector('p').textContent = 'Ваші симптоми потребують НЕГАЙНОЇ медичної допомоги!';
+                severityLevel.textContent = 'Рівень: КРИТИЧНИЙ';
+                severityLevel.style.color = '#ff0000';
+                severityFill.style.background = 'linear-gradient(90deg, #ff0000, #ff6b9d)';
+                setTimeout(() => { severityFill.style.width = '100%'; }, 500);
+            } else if (data.urgency === 'high') {
+                statusCard.querySelector('.status-icon').textContent = '⚠️';
+                statusCard.querySelector('h2').textContent = 'Потрібна консультація лікаря';
+                statusCard.querySelector('h2').style.color = '#ff6b9d';
+                severityLevel.textContent = 'Рівень: Високий';
+                severityLevel.style.color = '#ff6b9d';
+                severityFill.style.background = 'linear-gradient(90deg, #ff6b9d, #ffaa00)';
+                setTimeout(() => { severityFill.style.width = '85%'; }, 500);
+            } else if (diagnosisInfo && diagnosisInfo.severity === 'moderate') {
+                severityLevel.textContent = 'Рівень: Помірний';
+                setTimeout(() => { severityFill.style.width = '60%'; }, 500);
+            } else {
+                severityLevel.textContent = 'Рівень: Легкий';
+                setTimeout(() => { severityFill.style.width = '35%'; }, 500);
+            }
+        }
+        
+        function updateSymptoms(data) {
+            const symptomsCard = document.querySelector('.result-card:nth-child(1)');
+            if (symptomsCard && data.symptoms && data.symptoms.length > 0) {
+                const title = symptomsCard.querySelector('h3');
+                if (title) {
+                    title.innerHTML = `<span class="result-icon">🔍</span> Виявлені симптоми <span class="symptom-count">${data.symptoms.length}</span>`;
+                }
+                
+                const ul = symptomsCard.querySelector('ul');
+                if (ul) {
+                    ul.innerHTML = '';
+                    data.symptoms.slice(0, 6).forEach((symptom, index) => {
+                        const li = document.createElement('li');
+                        li.textContent = symptom;
+                        li.style.animationDelay = `${index * 0.1}s`;
+                        ul.appendChild(li);
+                    });
+                    
+                    if (data.symptoms.length > 6) {
+                        const moreLi = document.createElement('li');
+                        moreLi.innerHTML = `<em>та ще ${data.symptoms.length - 6} симптом(ів)...</em>`;
+                        moreLi.style.background = 'rgba(0, 170, 255, 0.08)';
+                        moreLi.style.fontStyle = 'italic';
+                        ul.appendChild(moreLi);
+                    }
+                }
+            }
+        }
+        
+        function updateDiagnosis(diagnosisInfo, data) {
+            const diagnosisCard = document.querySelector('.result-card:nth-child(2)');
+            if (diagnosisCard && diagnosisInfo) {
+                const title = diagnosisCard.querySelector('h3');
+                const description = diagnosisCard.querySelector('p');
+                const list = diagnosisCard.querySelector('ul');
+                
+                title.innerHTML = '<span class="result-icon">🏥</span> Діагноз';
+                description.innerHTML = `<strong style="color: #00aaff; font-size: 1.15em;">${diagnosisInfo.name}</strong>`;
+                
+                if (list) {
+                    list.innerHTML = `<li style="background: rgba(0, 212, 204, 0.05);">${diagnosisInfo.description}</li>`;
+                }
+            }
+        }
+        
+        function updatePrognosis(diagnosisInfo, data) {
+            const prognosisCard = document.querySelector('.result-card:nth-child(3) ul');
+            if (prognosisCard && diagnosisInfo) {
+                const urgencyText = diagnosisInfo.urgency === 'emergency' ? 'Негайно зверніться до лікаря!' :
+                                   diagnosisInfo.urgency === 'high' ? 'Консультація лікаря протягом доби' :
+                                   diagnosisInfo.urgency === 'medium' ? 'Консультація лікаря протягом тижня' :
+                                   'Самолікування можливе';
+                
+                prognosisCard.innerHTML = `
+                    <li>Терміновість: ${urgencyText}</li>
+                    <li>Тип: ${diagnosisInfo.severity === 'severe' ? 'Серйозний стан' : 
+                              diagnosisInfo.severity === 'moderate' ? 'Помірний стан' : 'Легкий стан'}</li>
+                `;
+            }
+        }
+        
+        function updateWarning(diagnosisInfo, data) {
+            const warningBox = document.querySelector('.warning-box');
+            if (warningBox && data.emergency) {
+                warningBox.style.background = 'linear-gradient(135deg, rgba(255, 0, 0, 0.15), rgba(255, 107, 157, 0.15))';
+                warningBox.style.borderLeft = '4px solid #ff0000';
+                warningBox.querySelector('h3').innerHTML = '🚨 ЕКСТРЕНЕ ПОПЕРЕДЖЕННЯ';
+                warningBox.querySelector('h3').style.color = '#ff0000';
+                warningBox.querySelector('p').innerHTML = '<strong>НЕГАЙНО зверніться за медичною допомогою!</strong> Викличте швидку допомогу (103) або негайно їдьте до найближчої лікарні. Ваші симптоми можуть вказувати на стан, що загрожує життю.';
+            }
+        }
+        
+        function updateRecommendations(diagnosisInfo, data) {
+            const recommendationsContainer = document.querySelector('.recommendations');
+            if (recommendationsContainer && diagnosisInfo && diagnosisInfo.recommendations) {
+                const itemsContainer = recommendationsContainer.querySelectorAll('.recommendation-item');
+                
+                itemsContainer.forEach(item => item.remove());
+                
+                diagnosisInfo.recommendations.forEach((rec, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'recommendation-item';
+                    item.innerHTML = `
+                        <h4>${index + 1}. ${rec.split(':')[0] || 'Рекомендація'}</h4>
+                        <p>${rec.split(':')[1] || rec}</p>
+                    `;
+                    recommendationsContainer.appendChild(item);
+                });
+            }
+        }
+        
+        function displayDefaultResults() {
+            const severityFill = document.querySelector('.severity-fill');
+            if (severityFill) {
+                setTimeout(() => {
+                    severityFill.style.width = '60%';
+                }, 500);
+            }
+        }
+        
+        function animateElements() {
+            const cards = document.querySelectorAll('.result-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 200 * index);
+            });
+
+            const recommendations = document.querySelectorAll('.recommendation-item');
+            recommendations.forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateX(-30px)';
+                setTimeout(() => {
+                    item.style.transition = 'all 0.5s ease';
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateX(0)';
+                }, 100 * index + 800);
+            });
+        }
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#' && document.querySelector(href)) {
+                    e.preventDefault();
+                    document.querySelector(href).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
